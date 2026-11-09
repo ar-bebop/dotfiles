@@ -68,7 +68,8 @@
     "typescript-lsp@claude-plugins-official": true,
     "understand-anything@understand-anything": true,
     "workos@claude-plugins-official": true,
-    "notion@claude-plugins-official": true
+    "notion@claude-plugins-official": true,
+    "kotlin-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "understand-anything": {
