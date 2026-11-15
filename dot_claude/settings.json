@@ -109,5 +109,6 @@
       "Cloud provider(s): GCP org a19g.com; projects ending in -prod are production, all others are dev or shared tooling."
     ]
   },
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "model": "claude-fable-5-2"
 }
