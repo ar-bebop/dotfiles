@@ -33,3 +33,7 @@
 	format = ssh
 [commit]
 	gpgsign = true
+[push]
+	followTags = true
+[tag]
+	gpgSign = true

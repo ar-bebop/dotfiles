@@ -2,6 +2,7 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "model": "claude-fable-5-2",
   "skillOverrides": {
     "auto-mode-setup": "off"
   },
@@ -110,5 +111,5 @@
     ]
   },
   "voiceEnabled": true,
-  "model": "claude-fable-5-2"
+  "switchModelsOnFlag": false
 }
