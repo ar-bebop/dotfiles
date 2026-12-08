@@ -67,6 +67,10 @@ ignore = [
 ]
 needs  = ["nvim", "git", "rg", "tree-sitter", "cc"]
 
+[apps.sendshot]
+paths = [".local/bin/sendshot"]
+needs = ["ssh", "wl-paste", "wl-copy"]
+
 [apps.ssh]
 paths = [".ssh"]
 needs = ["ssh"]

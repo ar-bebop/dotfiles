@@ -1,0 +1,197 @@
+#!/bin/sh
+# sendshot: send a PNG to a remote host so Ctrl+V in Claude Code there pastes it.
+# The first send to a host installs a fake xclip there that serves the newest image.
+
+shim_version=1
+state_file=${XDG_STATE_HOME:-$HOME/.local/state}/sendshot/host
+
+# Without a terminal (keybinding, hook) messages go to notify-send
+headless=false
+[ -t 2 ] || headless=true
+command -v notify-send >/dev/null 2>&1 || headless=false
+
+msg() { # msg URGENCY SUMMARY TEXT
+    if $headless; then
+        notify-send -a sendshot -u "$1" "$2" "$3"
+    else
+        printf 'sendshot: %s\n' "$3" >&2
+    fi
+}
+die() { msg critical "sendshot failed" "$1"; exit 1; }
+
+usage() {
+    last=$(cat "$state_file" 2>/dev/null)
+    cat <<EOF
+Usage: sendshot [options] [HOST]
+
+Send the clipboard image to HOST, where Ctrl+V in Claude Code pastes it.
+HOST defaults to the last host used${last:+ (now: $last)}.
+
+Options:
+  -f, --file FILE  send FILE instead of the clipboard; - reads stdin
+  -p, --path       also copy the remote path to the clipboard (replaces the image)
+  -h, --help       show this help
+
+The first send to a host installs a fake xclip in its ~/.local/bin.
+Without a terminal (keybinding, hook), messages go to notify-send.
+EOF
+}
+
+# The fake xclip installed on the remote
+shim() {
+    printf '#!/bin/sh\n# sendshot-shim %s\n' "$shim_version"
+    cat <<'EOF'
+# Fake xclip from sendshot: Claude Code's Ctrl+V reads the newest image sent here.
+# With a display, or for any other call, the real xclip runs.
+if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    # Names carry the send time, so the last match is the newest
+    for latest in /tmp/sendshot-"$(id -u)"/shot-*.png; do :; done
+    if [ -f "$latest" ]; then
+        case " $* " in
+            *" -o "*TARGETS*) echo image/png; exit 0 ;;
+            *" -o "*image/png*) exec cat "$latest" ;;
+        esac
+    fi
+fi
+# Pass through to the next xclip on PATH, never back into this one
+[ -z "${SENDSHOT_SHIM_PASSED:-}" ] || exit 1
+export SENDSHOT_SHIM_PASSED=1
+here=$(cd "${0%/*}" 2>/dev/null && pwd -P) || here=$(cd "$HOME/.local/bin" && pwd -P)
+set -f
+IFS=:
+for dir in $PATH; do
+    [ -n "$dir" ] || continue
+    [ "$(cd "$dir" 2>/dev/null && pwd -P)" = "$here" ] && continue
+    [ -x "$dir/xclip" ] && exec "$dir/xclip" "$@"
+done
+exit 1
+EOF
+}
+
+# Remote scripts run as `sh -c '...'` under any login shell (fish included):
+# no single quotes or backslashes in them; values come in as arguments.
+
+# Receive the image on stdin into a private per-user directory, keep the newest 10,
+# then report its path and the state of the fake xclip. $1 = file name, $2 = shim version.
+receive=$(cat <<'EOF'
+name=$1 version=$2
+umask 077
+d=/tmp/sendshot-$(id -u)
+mkdir -p "$d" 2>/dev/null
+[ -d "$d" ] && [ ! -L "$d" ] || { echo "$d is not a directory" >&2; exit 3; }
+ls -ldn "$d" | { read -r _ _ owner _; [ "$owner" = "$(id -u)" ]; } ||
+    { echo "$d belongs to someone else" >&2; exit 3; }
+chmod 700 "$d"
+cat >"$d/$name.part" && mv "$d/$name.part" "$d/$name" || exit 4
+set -- "$d"/shot-*.png
+while [ $# -gt 10 ]; do rm -f "$1"; shift; done
+echo "path=$d/$name"
+s=$HOME/.local/bin/xclip
+if [ ! -e "$s" ]; then echo shim=missing
+elif grep -qx "# sendshot-shim $version" "$s"; then echo shim=ok
+elif grep -q sendshot "$s"; then echo shim=old
+else echo shim=foreign
+fi
+EOF
+)
+
+# Install the fake xclip from stdin, then print which xclip a login shell finds
+install=$(cat <<'EOF'
+b=$HOME/.local/bin
+mkdir -p "$b" && cat >"$b/xclip.sendshot" && chmod 755 "$b/xclip.sendshot" &&
+    mv "$b/xclip.sendshot" "$b/xclip" || exit 1
+"$SHELL" -lc "command -v xclip" 2>/dev/null | tail -n 1
+EOF
+)
+
+file='' copy_path=false host=''
+while [ $# -gt 0 ]; do
+    case $1 in
+        -h | --help) usage; exit 0 ;;
+        -p | --path) copy_path=true ;;
+        -f | --file)
+            [ $# -ge 2 ] || die "$1 needs a FILE (- reads stdin)"
+            file=$2
+            shift ;;
+        --file=*) file=${1#--file=} ;;
+        -?*) die "unknown option $1 (see sendshot --help)" ;;
+        *)
+            [ -z "$host" ] || die "one host at a time (got $host and $1)"
+            host=$1 ;;
+    esac
+    shift
+done
+
+if [ -z "$host" ]; then
+    host=$(cat "$state_file" 2>/dev/null)
+    [ -n "$host" ] || die "no host yet; run sendshot HOST once"
+fi
+
+ssh_opts=''
+# Nobody can answer a prompt without a terminal: fail fast instead
+$headless && ssh_opts='-o BatchMode=yes -o ConnectTimeout=5'
+
+tmp=$(mktemp "${TMPDIR:-/tmp}/sendshot.XXXXXX") || die "cannot create a temp file"
+err=$tmp.err
+trap 'rm -f "$tmp" "$err"' EXIT
+trap 'exit 1' HUP INT TERM
+
+if [ "$file" = - ]; then
+    cat >"$tmp"
+elif [ -n "$file" ]; then
+    [ -f "$file" ] && [ -r "$file" ] || die "cannot read $file"
+    cat <"$file" >"$tmp"
+else
+    wl-paste --list-types 2>/dev/null | grep -qx 'image/png' || die "no image in clipboard"
+    wl-paste --type image/png >"$tmp" 2>/dev/null || die "cannot read the clipboard"
+fi
+
+# The fake xclip announces image/png, so only PNGs go out
+sig=$(dd if="$tmp" bs=8 count=1 2>/dev/null | od -An -tx1 | tr -d ' \n')
+[ "$sig" = 89504e470d0a1a0a ] || die "not a PNG image"
+
+bytes=$(wc -c <"$tmp" | tr -d ' ')
+kb=$(((bytes + 1023) / 1024))
+if [ "$kb" -ge 1024 ]; then
+    size="$((kb / 1024)).$((kb % 1024 * 10 / 1024)) MB"
+else
+    size="$kb KB"
+fi
+name=shot-$(date +%Y%m%d-%H%M%S).png
+
+# ssh_opts is a list of words; the remote script is meant to expand here
+# shellcheck disable=SC2086,SC2029
+out=$(ssh $ssh_opts "$host" "sh -c '$receive' sendshot $name $shim_version" <"$tmp" 2>"$err") ||
+    die "send to $host failed: $(tail -n 1 "$err")"
+remote_path=$(printf '%s\n' "$out" | sed -n 's/^path=//p')
+shim_state=$(printf '%s\n' "$out" | sed -n 's/^shim=//p')
+[ -n "$remote_path" ] || die "send to $host failed: no path came back"
+
+# Remember the host only once a send worked
+mkdir -p "${state_file%/*}" && printf '%s\n' "$host" >"$state_file"
+
+if $headless; then
+    notify-send -a sendshot "sendshot → $host" "$size"
+else
+    msg normal sendshot "sent $size to $host:$remote_path"
+fi
+
+case $shim_state in
+    missing | old)
+        # shellcheck disable=SC2086,SC2029
+        found=$(shim | ssh $ssh_opts "$host" "sh -c '$install'" 2>"$err") ||
+            die "sent, but installing the fake xclip on $host failed: $(tail -n 1 "$err")"
+        if [ "$shim_state" = missing ]; then what=installed; else what=updated; fi
+        case $found in
+            */.local/bin/xclip) msg normal sendshot "$what the fake xclip on $host" ;;
+            '') msg normal sendshot "$what the fake xclip on $host, but ~/.local/bin is not on PATH in a login shell there" ;;
+            *) msg normal sendshot "$what the fake xclip on $host, but a login shell there finds $found first" ;;
+        esac ;;
+    foreign)
+        msg normal sendshot "$host has its own ~/.local/bin/xclip; left alone, so Ctrl+V there will not see this image" ;;
+esac
+
+if $copy_path; then
+    printf '%s' "$remote_path" | wl-copy || die "cannot copy the path to the clipboard"
+fi
+exit 0
