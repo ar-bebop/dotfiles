@@ -26,7 +26,6 @@ set -gx JAVA_HOME               /usr/lib/jvm/java-21-openjdk
 # Defaults; an inherited value (e.g. from mango) wins
 set -q EDITOR;   or set -gx EDITOR nvim
 set -q VISUAL;   or set -gx VISUAL nvim
-set -q BROWSER;  or set -gx BROWSER ardia
 set -q TERMINAL; or set -gx TERMINAL foot
 
 # Man pages through bat, only where bat exists (a missing MANPAGER breaks man)
