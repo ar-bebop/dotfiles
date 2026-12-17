@@ -1,0 +1,17 @@
+[include]
+files = [
+    "config/animation.toml",
+    "config/appearance.toml",
+    "config/environment.toml",
+    "config/general.toml",
+    "config/input.toml",
+    "config/keybinds.toml",
+    "config/layout.toml",
+    "config/output.toml",
+    "config/overview.toml",
+    "config/rules.toml",
+    "config/workspaces.toml"
+]
+
+[include.optional]
+files = ["noctalia.toml"]

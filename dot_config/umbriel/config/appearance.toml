@@ -1,0 +1,40 @@
+[appearance]
+prefer_no_csd = true
+border_width = 2
+outer_border_width = 0
+corner_radius = 0
+drag_opacity = 0.7
+opaque_fullscreen = true
+
+[appearance.blur]
+enabled = false
+client_requests = true
+optimized = false
+passes = 2
+radius = 5
+noise = 0.02
+brightness = 0.9
+contrast = 0.9
+saturation = 1.1
+
+[appearance.shadow]
+enabled = true
+softness = 10
+offset_x = 2
+offset_y = 2
+
+[appearance.title_bar]
+mode = "off"
+height = 28
+font = "mono 12"
+title_align = "left"
+button_position = "right"
+buttons = ["minimize", "maximize", "close"]
+button_size = -1
+button_gap = 8
+button_padding = -1
+button_corner_radius = -1
+button_glyph = "hover"
+button_glyph_size = -1
+button_glyph_stroke = -1
+button_background = true

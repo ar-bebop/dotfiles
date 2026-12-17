@@ -1,0 +1,6 @@
+[layout]
+mode = "dwindle"  # "scrolling", "dwindle", "master", or "stacking"
+gap = 10
+extent_presets = [0.333, 0.5, 0.667]
+new_exits_fullscreen = ["all"]
+client_maximize = "column"

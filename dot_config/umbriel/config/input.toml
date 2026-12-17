@@ -1,0 +1,31 @@
+[input]
+client_window_drag = false
+window_drag_toggle = "none"
+mod_right_double_click = "none"
+tiled_edge_resize = false
+
+[input.focus]
+follows_mouse = "sloppy"
+hover_raises = true
+
+[input.cursor]
+theme = "Adwaita"
+size = 24
+hardware_cursor = true
+follows_focus = false
+warp_on_open = false
+hide_when_typing = false
+hide_timeout_ms = 4000
+hide_on_touch = true
+
+[input.keyboard]
+repeat_rate = 50
+repeat_delay = 300
+
+[input.mouse]
+natural_scroll = false
+accel_profile = "flat"
+sensitivity = 0.0
+
+[input.touchpad]
+tap = true

@@ -1,0 +1,12 @@
+[general]
+autostart = ["noctalia"]
+mod_key = "Super"
+xwayland = true
+xwayland_native_resolution = false
+xwayland_xsettings = true
+xwayland_primary_output = "DP-1"
+nvidia_sync_workaround = true
+show_cheatsheet = true
+focus_on_activate = true
+attach_modal_dialogs = true
+honor_restored_maximize = true

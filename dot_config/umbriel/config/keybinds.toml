@@ -1,0 +1,129 @@
+[keybinds]
+# APPS
+"Mod+Return" = { action = "spawn foot", repeat = false }
+"Mod+B" = { action = "spawn ardia", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
+
+# NOCTALIA
+"Mod" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false}
+"Mod+Z" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false}
+"Mod+Shift+Z" = { action = "spawn noctalia msg settings-toggle", repeat = false}
+"Mod+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false}
+
+"Mod+S" = { action = "spawn noctalia msg screenshot-region", repeat = false}
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-annotate", repeat = false}
+"Mod+Ctrl+S" = { action = "spawn noctalia msg annotate", repeat = false}
+
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+"Mod+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = true }
+"Mod+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse" }
+
+# FOCUS
+"Mod+H" = "window-focus-or-output-left"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+L" = "window-focus-or-output-right"
+
+"Mod+Alt+L" = "column-focus-tab-next"
+"Mod+Alt+H" = "column-focus-tab-previous"
+
+"Mod+WheelUp" = "window-focus-left"
+"Mod+WheelDown" = "window-focus-right"
+
+"Mod+N" = "window-focus-next"
+
+"Mod+Shift+space" = { action = "window-focus-switch-floating", repeat = false }
+
+"Mod+comma" = "output-focus-previous"
+"Mod+period" = "output-focus-next"
+
+# MOVE & SIZE
+"Mod+Shift+H" = "window-move-or-output-left"
+"Mod+Shift+J" = "window-move-or-workspace-down"
+"Mod+Shift+K" = "window-move-or-workspace-up"
+"Mod+Shift+L" = "window-move-or-output-right"
+
+"Mod+Shift+WheelUp" = "column-move-left"
+"Mod+Shift+WheelDown" = "column-move-right"
+
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Minus" = "window-modify-primary-extent -0.02"
+"Mod+Equal" = "window-modify-primary-extent +0.02"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.02"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.02"
+
+"Mod+semicolon" = "window-consume-left"
+"Mod+apostrophe" = "window-consume-right"
+"Mod+Ctrl+semicolon" = "window-consume-from-left"
+"Mod+Ctrl+apostrophe" = "window-consume-from-right"
+
+"Mod+Shift+comma" = "window-move-to-output-previous"
+"Mod+Shift+period" = "window-move-to-output-next"
+
+"Mod+T" = "layout-toggle-split"
+
+# WINDOWS
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+space" = { action = "window-toggle-floating", repeat = false }
+"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+
+"Mod+M" = { action = "window-toggle-maximize", repeat = false }
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
+
+
+# SCRATCHPAD
+"Mod+Shift+V" = { action = "window-move-to-scratchpad", repeat = false }
+"Mod+V" = "scratchpad-toggle"
+"Mod+Ctrl+V" = { action = "window-restore-from-scratchpad", repeat = false }
+
+
+# WORKSPACES
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+
+
+# OVERVIEW
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
+
+
+# SYSTEM
+"Mod+Ctrl+WheelUp" = "zoom-in"
+"Mod+Ctrl+WheelDown" = "zoom-out"
+
+"Mod+BackSpace" = { action = "dpms-off", repeat = false, allow_when_locked = true }
+
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+"Mod+slash" = { action = "cheatsheet-toggle", repeat = false }

@@ -1,0 +1,24 @@
+# LAYERS
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_ignore_alpha = 0.6
+blur_optimized = false
+
+
+# WINDOWS
+[[window_rule]]
+blur = true
+blur_optimized = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.luciole$"
+default_floating = true
+
+[[window_rule]]
+match.is_floating = true
+title_bar = "on"
