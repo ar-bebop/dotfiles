@@ -1,5 +1,3 @@
-# Environment for every fish, login or not. Desktop-only vars live in mango's env.conf.
-
 # XDG base directories
 set -gx XDG_CONFIG_HOME $HOME/.config
 set -gx XDG_DATA_HOME   $HOME/.local/share
@@ -23,7 +21,6 @@ set -gx ANDROID_USER_HOME       $XDG_DATA_HOME/android/user
 set -gx GRADLE_USER_HOME        $XDG_DATA_HOME/gradle
 set -gx JAVA_HOME               /usr/lib/jvm/java-21-openjdk
 
-# Defaults; an inherited value (e.g. from mango) wins
 set -q EDITOR;   or set -gx EDITOR nvim
 set -q VISUAL;   or set -gx VISUAL nvim
 set -q TERMINAL; or set -gx TERMINAL foot

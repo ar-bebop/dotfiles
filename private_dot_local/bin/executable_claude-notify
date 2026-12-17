@@ -28,19 +28,27 @@ notify_wait() {
     notify-send -a "Claude Code" -u "$2" -p ${1:+-r "$1"} -A "open=Open" "$3" "$4"
 }
 
-# Window manager (mango, via mmsg).
+# Window manager: umbriel (its IPC) when it answers, else mango (mmsg).
 # focused_title: prints the focused window's title; nothing if unknown.
 focused_title() {
-    mmsg get focusing-client 2>/dev/null | jq -r '.title // empty' 2>/dev/null
+    if wins=$(umbriel windows --json 2>/dev/null); then
+        printf '%s' "$wins" | jq -r '[.[] | select(.active)][0].title // empty' 2>/dev/null
+    else
+        mmsg get focusing-client 2>/dev/null | jq -r '.title // empty' 2>/dev/null
+    fi
 }
 # raise_title <text>: focuses the first window whose title contains <text>.
 raise_title() {
-    win=$(mmsg get all-clients 2>/dev/null |
-        jq -r --arg t "$1" '[.clients[] | select(.title | contains($t))][0].id // empty' 2>/dev/null)
-    [ -n "$win" ] || return 1
-    mmsg dispatch focusid client,"$win" >/dev/null 2>&1 || return 1
-    [ -z "${CLAUDE_NOTIFY_LOG:-}" ] ||
-        log "raise_title win=$win visible=$(mmsg get client "$win" 2>/dev/null | jq -r .is_visible) now focused: $(focused_title)"
+    if wins=$(umbriel windows --json 2>/dev/null); then
+        win=$(printf '%s' "$wins" |
+            jq -r --arg t "$1" '[.[] | select(.title | contains($t))][0].id // empty' 2>/dev/null)
+        [ -n "$win" ] && umbriel msg window-focus "$win" >/dev/null 2>&1
+    else
+        win=$(mmsg get all-clients 2>/dev/null |
+            jq -r --arg t "$1" '[.clients[] | select(.title | contains($t))][0].id // empty' 2>/dev/null)
+        [ -n "$win" ] && mmsg dispatch focusid client,"$win" >/dev/null 2>&1
+    fi || return 1
+    [ -z "${CLAUDE_NOTIFY_LOG:-}" ] || log "raise_title win=$win now focused: $(focused_title)"
 }
 
 # Terminal multiplexer (tmux). Both do nothing outside tmux.
