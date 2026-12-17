@@ -1,9 +1,8 @@
 #!/bin/sh
-# agent-next: jump to a window where an agent stopped and you haven't looked yet
-# (agent-radar marks those windows with @agent-radar-window-stopped).
-w=$(tmux list-windows -a -f '#{@agent-radar-window-stopped}' -F '#{session_name}:#{window_index}' | head -n 1)
-if [ -n "$w" ]; then
-    tmux switch-client -t "$w"
+# agent-next: jump to an agent that stopped since you last looked (@agent wait, set by agent-state).
+p=$(tmux list-panes -a -f '#{==:#{@agent},wait}' -F '#{pane_id}' | head -n 1)
+if [ -n "$p" ]; then
+    tmux switch-client -t "$p"
 else
     tmux display-message "No agent waiting"
 fi
