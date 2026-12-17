@@ -80,6 +80,14 @@ paths  = [".config/tmux"]
 ignore = [".config/tmux/plugins"]  # installed by TPM
 needs  = ["tmux", "git", "fzf"]
 
+[apps.umbriel]
+paths  = [".config/umbriel"]
+ignore = [
+    ".config/umbriel/config/output.toml",  # monitors, per machine
+    ".config/umbriel/noctalia.toml",       # noctalia theme
+]
+needs  = ["umbriel", "noctalia"]
+
 [apps.yazi]
 paths = [".config/yazi"]
 needs = ["yazi"]
