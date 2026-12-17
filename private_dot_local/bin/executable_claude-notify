@@ -6,6 +6,8 @@
 # - Clicking it jumps to that Claude: the multiplexer pane first, then the window.
 # - A click is caught by a detached waiter that lives at most LIMIT seconds; a newer
 #   notification or the session ending stops it earlier.
+# - A Claude with no desktop of its own (on a host reached over ssh) hands the notification
+#   to the user's terminal instead, which shows it on the desktop they connected from.
 #
 # Everything tied to one program is in "Backends". To change program, rewrite a
 # function's body and keep its inputs and outputs.
@@ -68,6 +70,32 @@ mux_jump() {
     [ -z "${CLAUDE_NOTIFY_LOG:-}" ] ||
         log "mux_jump client=$client target=$TMUX_PANE now at: $(tmux display-message -p -c "$client" '#{client_session}:#{window_index}.#{pane_index}' 2>/dev/null)"
 }
+# mux_client: prints the most recently used tmux client's terminal, then "yes" if it shows
+#   this Claude's window, else "no" (e.g. "/dev/pts/3 yes"); "-" when no client is attached.
+#   Nothing outside tmux.
+mux_client() {
+    [ -n "${TMUX_PANE:-}" ] || return 0
+    ours=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}' 2>/dev/null)
+    read -r _ tty win <<EOF
+$(tmux list-clients -F '#{client_activity} #{client_tty} #{window_id}' 2>/dev/null | sort -rn | head -n 1)
+EOF
+    if [ -z "$tty" ]; then echo -
+    elif [ "$win" = "$ours" ]; then echo "$tty yes"
+    else echo "$tty no"
+    fi
+}
+
+# Terminal (OSC 99, kitty's notification protocol, which foot implements).
+# term_notify <tty> <id> <urgency> <when> <title> <body>
+#   Writes a notification to the terminal on <tty>, which shows it on its desktop and
+#   replaces an earlier one with the same <id>. <when>: "always", or "unfocused" to stay
+#   quiet while that terminal window has focus. Title and body go base64-encoded.
+term_notify() {
+    case $3 in critical) u=2 ;; low) u=0 ;; *) u=1 ;; esac
+    printf '\033]99;i=%s:d=0:u=%s:o=%s:e=1;%s\033\\\033]99;i=%s:p=body:e=1;%s\033\\' \
+        "$2" "$u" "$4" "$(printf '%s' "$5" | base64 | tr -d '\n')" \
+        "$2" "$(printf '%s' "$6" | base64 | tr -d '\n')" > "$1"
+}
 
 # Claude Code session log.
 # claude_topic <transcript-path>: prints the session's topic (the "✳ <topic>" window title); nothing yet early on.
@@ -103,7 +131,7 @@ field() { printf '%s' "$input" | jq -r "$1 // empty"; }
 session=$(field .session_id)
 [ -n "$session" ] || exit 0
 [ -z "${CLAUDE_NOTIFY_LOG:-}" ] ||
-    log "event=$(field .hook_event_name) type=$(field .notification_type) entry=${CLAUDE_CODE_ENTRYPOINT:-unset} cwd=$(field .cwd) session=$session pane=${TMUX_PANE:-none}"
+    log "event=$(field .hook_event_name) type=$(field .notification_type) entry=${CLAUDE_CODE_ENTRYPOINT:-unset} cwd=$(field .cwd) session=$session pane=${TMUX_PANE:-none} display=${WAYLAND_DISPLAY:-none}"
 
 # Only interactive sessions: headless runs (claude -p, SDK, helper scripts) load these hooks too.
 [ "${CLAUDE_CODE_ENTRYPOINT:-cli}" = cli ] || exit 0
@@ -135,15 +163,33 @@ esac
 [ -n "$body" ] || body="Needs you"
 
 topic=$(claude_topic "$(field .transcript_path)")
+cwd=$(field .cwd)
+title=${cwd##*/}${topic:+ · $topic}
+where=$(mux_where)
+
+# No desktop of its own (a host reached over ssh): the user's terminal shows it. Written to
+# the tmux client's terminal, not the pane, so tmux delivers it even when the pane is off
+# screen. Quiet while focused only if that terminal shows this Claude.
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    host=$(uname -n)
+    body="$body (${host%%.*}${where:+ $where})"
+    client=$(mux_client)
+    case $client in
+        '') tty=/dev/tty when=unfocused ;; # no multiplexer: the terminal shows this Claude
+        -) exit 0 ;;                       # detached: no terminal to tell
+        *' yes') tty=${client% *} when=unfocused ;;
+        *) tty=${client% *} when=always ;;
+    esac
+    log "terminal tty=$tty when=$when"
+    term_notify "$tty" "claude-$session" "$urgency" "$when" "$title" "$body" 2>/dev/null
+    exit 0
+fi
 
 # Already looking at it.
 if [ -n "$topic" ]; then
     case $(focused_title) in *"$topic"*) exit 0 ;; esac
 fi
 
-cwd=$(field .cwd)
-title=${cwd##*/}${topic:+ · $topic}
-where=$(mux_where)
 body=$body${where:+ ($where)}
 
 id=
