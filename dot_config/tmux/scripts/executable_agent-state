@@ -1,0 +1,34 @@
+#!/bin/sh
+# agent-state: keep each agent pane's @agent option current for the status line.
+#   working   its working line is on screen (stopping: missed once, still shown as working)
+#   wait      stopped since you last looked at it
+#   seen      stopped, looked at (the pane-focus-in hook sets it too)
+# A non-shell program becomes an agent when it shows the working line or Claude Code's "✳ " title,
+# and stops being one when it ends. State lives in pane options, so it dies with the pane.
+# Prints nothing, so it can run from a #() in the status line.
+
+# Working line, matched byte-wise: a braille spinner (codex, pi), or Claude Code's spinner line
+# ("✽ Considering… (") and its task rows.
+work="$(printf '\342[\240-\243]')|^(·|✢|✳|✶|✻|✽|[*]) [[:alpha:]][^(]*… [(]|^  ◯ "
+
+tmux list-panes -a \
+    -f '#{||:#{@agent_cmd},#{!=:#{pane_current_command},#{b:default-shell}}}' \
+    -F '#{pane_id} #{?@agent,#{@agent},-} #{?@agent_cmd,#{@agent_cmd},-} #{&&:#{pane_active},#{&&:#{window_active},#{session_attached}}} #{m:✳ *,#{pane_title}} #{pane_current_command}' 2> /dev/null |
+while read -r pane state agent_cmd visible titled cmd; do
+    if [ "$agent_cmd" != - ] && [ "$agent_cmd" != "$cmd" ]; then
+        tmux set -pu -t "$pane" @agent \; set -pu -t "$pane" @agent_cmd
+        continue
+    fi
+    if tmux capture-pane -pJ -t "$pane" 2> /dev/null | LC_ALL=C grep -qE -e "$work"; then
+        new=working
+    else
+        case $state in
+            -) if [ "$titled" = 1 ]; then new=seen; else continue; fi ;;
+            working) new=stopping ;;
+            stopping | wait) if [ "$visible" = 1 ]; then new=seen; else new=wait; fi ;;
+            *) new=seen ;;
+        esac
+    fi
+    [ "$agent_cmd" = - ] && tmux set -p -t "$pane" @agent_cmd "$cmd"
+    [ "$new" = "$state" ] || tmux set -p -t "$pane" @agent "$new"
+done

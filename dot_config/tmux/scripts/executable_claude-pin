@@ -1,0 +1,38 @@
+#!/bin/sh
+# claude-pin <layout>: tmux-persist post-save-layout hook. Saves each Claude pane as `claude --resume <id>`,
+# so a restore reopens that pane's own conversation, not the newest one in its directory.
+# The id comes from Claude Code's per-process file, <config>/sessions/<pid>.json (undocumented). Panes it
+# can't place, or whose conversation has no messages yet, keep the command tmux-persist saved.
+layout=$1
+cfg=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+[ -f "$layout" ] && [ -d "$cfg/sessions" ] || exit 0
+tab=$(printf '\t')
+socket=$(tmux display -p '#{socket_path}') || exit 0
+
+# pane id <tab> session id, for live Claudes started in this tmux server (Linux /proc)
+ids=$(for f in "$cfg"/sessions/*.json; do
+    pid=${f##*/}
+    pid=${pid%.json}
+    tr '\0' ' ' < "/proc/$pid/cmdline" 2> /dev/null | grep -q claude || continue
+    env=$(tr '\0' '\n' < "/proc/$pid/environ" 2> /dev/null)
+    pane=$(printf '%s\n' "$env" | sed -n 's/^TMUX_PANE=//p')
+    server=$(printf '%s\n' "$env" | sed -n 's/^TMUX=\([^,]*\),.*/\1/p')
+    sid=$(sed -n 's/.*"sessionId" *: *"\([0-9a-f-]*\)".*/\1/p' "$f")
+    [ -n "$pane" ] && [ -n "$sid" ] && [ "$server" = "$socket" ] || continue
+    ls "$cfg"/projects/*/"$sid".jsonl > /dev/null 2>&1 || continue
+    printf '%s\t%s\n' "$pane" "$sid"
+done)
+[ -n "$ids" ] || exit 0
+
+# session <tab> window <tab> pane <tab> session id, then rewrite those pane lines' command field
+tmp=$(mktemp) || exit 0
+trap 'rm -f "$tmp" "$layout.new"' EXIT
+tmux list-panes -a -F "#{pane_id}$tab#{session_name}$tab#{window_index}$tab#{pane_index}" |
+while IFS="$tab" read -r pane s w p; do
+    sid=$(printf '%s\n' "$ids" | awk -F '\t' -v p="$pane" '$1 == p { print $2; exit }')
+    [ -n "$sid" ] && printf '%s\t%s\t%s\t%s\n' "$s" "$w" "$p" "$sid"
+done > "$tmp"
+awk -F '\t' -v OFS='\t' '
+    FNR == NR { sid[$1 FS $2 FS $3] = $4; next }
+    $1 == "pane" && (($2 FS $3 FS $6) in sid) { $11 = ":claude --resume " sid[$2 FS $3 FS $6] }
+    { print }' "$tmp" "$layout" > "$layout.new" && mv "$layout.new" "$layout"
