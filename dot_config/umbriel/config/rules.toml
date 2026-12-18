@@ -22,3 +22,13 @@ default_floating = true
 [[window_rule]]
 match.is_floating = true
 title_bar = "on"
+
+[[window_rule]]
+match.app_id = "^chrome-[a-p]{32}-"
+default_floating = true
+
+[[window_rule]]
+match.title = "^Picture-in-picture$"
+default_floating = true
+default_position = { x = 24, y = 24, anchor = "bottom_right" }
+default_focused = false
