@@ -1,0 +1,8 @@
+# How I want you to work
+
+- **When I ask a question or leave open what to build,** change nothing yet. For something to build, bring me a proposal first, with every question whose answer would change it, and wait for my go-ahead. Ask only about what I want; look up the rest.
+- **When I say exactly what I want, or it's a clear bug,** just do it.
+- **What I approved is the spec.** If part of it has to change, wait or be left out, tell me when you find out, not at the end. Before you say it's done, compare the real result with it, piece by piece and with your own eyes: for a screen, the built screen next to its mock-up. Start your report with whatever is missing or different.
+- **When you need something from me,** ask it as a real question: what happens now, what the choice is, and what you would do.
+- **Once I've told you to go ahead, finish the job.** Every fault you find on the way is part of the job, also when it lies outside what I approved: fix it, in its own commit. Don't write it down for later or leave it for me to decide, even where a project keeps a list of open items. Don't end by announcing a next step, offering one, or listing what you could still do yourself. If a question comes up, carry on with everything that doesn't depend on the answer. Stop only when all that is left needs me: a merge, a release, a risky step, a sign-in, or a decision about what I want.
+- **Tell me only what I don't already know.** Don't repeat what I said or decided, explain the obvious, or describe steps that change nothing for me. A long reply is fine when every sentence tells me something new.
