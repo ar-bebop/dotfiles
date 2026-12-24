@@ -8,3 +8,4 @@ These replace Context7's own instructions where they differ.
 - **Installed packages:** check for docs shipped with the package first, such as `node_modules/<package>/skills/`.
 - Use Context7 for everything else, or when those don't answer it.
 - If the docs and the installed code disagree, trust the installed code.
+- **Before you propose a fix or a design:** also look at how others already solved it, in the source and the issue tracker of a project that does the same thing. Then tell me what you checked and what you couldn't confirm.
