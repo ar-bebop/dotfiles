@@ -50,9 +50,17 @@
     "frontend-design@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "cc-plugin-you-should-know@builtin": true,
-    "context7@claude-plugins-official": true
+    "context7@claude-plugins-official": true,
+    "copy-buttons@copy-buttons": true
   },
-  "extraKnownMarketplaces": {},
+  "extraKnownMarketplaces": {
+    "copy-buttons": {
+      "source": {
+        "source": "github",
+        "repo": "leonasdev/copy-buttons"
+      }
+    }
+  },
   "outputStyle": "Concise",
   "spinnerTipsEnabled": false,
   "effortLevel": "xhigh",
