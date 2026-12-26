@@ -1,10 +1,8 @@
-# XDG base directories
 set -gx XDG_CONFIG_HOME $HOME/.config
 set -gx XDG_DATA_HOME   $HOME/.local/share
 set -gx XDG_STATE_HOME  $HOME/.local/state
 set -gx XDG_CACHE_HOME  $HOME/.cache
 
-# Keep tools out of $HOME
 set -gx CARGO_HOME              $XDG_DATA_HOME/cargo
 set -gx RUSTUP_HOME             $XDG_DATA_HOME/rustup
 set -gx GOPATH                  $XDG_DATA_HOME/go
@@ -25,15 +23,11 @@ set -q EDITOR;   or set -gx EDITOR nvim
 set -q VISUAL;   or set -gx VISUAL nvim
 set -q TERMINAL; or set -gx TERMINAL foot
 
-# Man pages through bat, only where bat exists (a missing MANPAGER breaks man)
 if command -q bat
     set -gx MANPAGER "bat -plman"
     set -gx BAT_THEME base16
 end
 
-# ssh-agent: agents publish SSH_AUTH_SOCK to systemd at most, which neither the desktop
-# nor ssh/mosh logins inherit, so set it here. A live (e.g. forwarded) socket wins;
-# otherwise the first agent that exists (gcr, systemd ssh-agent, gpg-agent), or none.
 if not test -S "$SSH_AUTH_SOCK"
     set -e SSH_AUTH_SOCK
     for sock in $XDG_RUNTIME_DIR/{gcr/ssh,ssh-agent.socket,gnupg/S.gpg-agent.ssh}
@@ -41,6 +35,5 @@ if not test -S "$SSH_AUTH_SOCK"
     end
 end
 
-# Other tools
 set -gx MOSH_SERVER_NETWORK_TMOUT 21600  # mosh-server gives up after 6 h without a client
 set -gx CLOUDSDK_PYTHON_SITEPACKAGES 1   # gcloud may use the system Python's packages
