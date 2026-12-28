@@ -36,3 +36,8 @@ match.title = "^Picture-in-picture$"
 default_floating = true
 default_position = { x = 24, y = 24, anchor = "bottom_right" }
 default_focused = false
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^(?!Steam$)"
+default_floating = true
