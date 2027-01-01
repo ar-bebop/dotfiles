@@ -1,7 +1,7 @@
 [user]
-    name = ar-bebop
-    email = alex@a19g.com
+	name = ar-bebop
     signingkey = ~/.ssh/id_ed25519.pub  # git expands ~
+	email = alex@a19g.com
 [init]
     defaultBranch = main
 
