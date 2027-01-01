@@ -188,6 +188,7 @@ dirs = [
 	{ name = ".npm", text = "", fg = "blue" },
 	{ name = "desktop", text = "", fg = "cyan" },
 	{ name = "projects", text = "", fg = "cyan" },
+	{ name = "dev", text = "", fg = "cyan" },
 	{ name = "docs", text = "", fg = "cyan" },
 	{ name = "dl", text = "", fg = "cyan" },
 	{ name = "library", text = "", fg = "cyan" },
